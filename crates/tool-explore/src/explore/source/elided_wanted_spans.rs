@@ -19,11 +19,7 @@ pub fn elided_wanted_spans(
     out.sort_by(|a, b| {
         b.spine
             .cmp(&a.spine)
-            .then_with(|| {
-                b.importance
-                    .partial_cmp(&a.importance)
-                    .unwrap_or(std::cmp::Ordering::Equal)
-            })
+            .then_with(|| b.importance.total_cmp(&a.importance))
             .then(a.start.cmp(&b.start))
     });
     out

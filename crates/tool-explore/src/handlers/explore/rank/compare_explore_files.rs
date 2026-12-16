@@ -28,8 +28,15 @@ pub(crate) fn compare_explore_files(
     if !c.is_eq() {
         return c;
     }
-    if (a.meta.graph_score - b.meta.graph_score).abs() > max_graph * 0.01 {
-        return b.meta.graph_score.total_cmp(&a.meta.graph_score);
+    // Scores within 1% of the best count as tied. Compare the nearest band of that width, not the pairwise gap: a gap test
+    // is not transitive (a~b, b~c, a!~c) and the standard sort panics on such an order.
+    let band = |f: &ExploreFileGroup| {
+        let step = max_graph * 0.01;
+        if step > 0.0 { (f.meta.graph_score / step).round() } else { f.meta.graph_score }
+    };
+    let bands = band(b).total_cmp(&band(a));
+    if !bands.is_eq() {
+        return bands;
     }
     b.meta
         .term_hits

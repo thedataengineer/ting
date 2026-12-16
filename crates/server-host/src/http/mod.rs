@@ -76,6 +76,8 @@ mod test_shared;
 #[cfg(test)]
 mod answer_http_request_tests;
 #[cfg(test)]
+mod serve_http_connection_tests;
+#[cfg(test)]
 mod answer_mcp_delete_tests;
 #[cfg(test)]
 mod answer_mcp_post_tests;

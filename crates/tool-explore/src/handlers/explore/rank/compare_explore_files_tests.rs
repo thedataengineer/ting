@@ -218,3 +218,34 @@ fn ties_break_on_term_hits_then_low_value_then_generated_then_score_then_node_co
         Ordering::Greater
     );
 }
+
+fn scored(path: &str, graph_score: f64, term_hits: usize) -> ExploreFileGroup {
+    file(
+        path,
+        ExploreCandidateMeta {
+            graph_score,
+            term_hits,
+            ..meta()
+        },
+    )
+}
+
+#[test]
+fn rit_graph_scores_inside_the_tolerance_never_make_the_order_circular() {
+    // Tolerance is 1% of max_graph = 1.0: a~b and b~c fall through to term hits, a vs c is decided by score.
+    let (a, b, c) = (scored("a", 0.0, 3), scored("b", 0.6, 2), scored("c", 1.2, 1));
+    let cmp = |x: &ExploreFileGroup, y: &ExploreFileGroup| compare_explore_files(x, y, &[], 100.0, false);
+    for (x, y, z) in [(&a, &b, &c), (&b, &c, &a), (&c, &a, &b)] {
+        let circular = cmp(x, y) == Ordering::Less && cmp(y, z) == Ordering::Less && cmp(x, z) != Ordering::Less;
+        assert!(!circular, "{} < {} < {} but not {} < {}", x.path, y.path, z.path, x.path, z.path);
+    }
+}
+
+#[test]
+fn rit_scores_in_the_same_band_tie_and_scores_a_band_apart_rank_by_score() {
+    // Band width is 1.0 (1% of 100): 10.2 and 10.4 share band 10, 11.2 is band 11.
+    let cmp = |x: f64, y: f64| compare_explore_files(&scored("x", x, 0), &scored("y", y, 0), &[], 100.0, false);
+    assert_eq!(cmp(10.2, 10.4), Ordering::Equal);
+    assert_eq!(cmp(11.2, 10.4), Ordering::Less);
+    assert_eq!(cmp(10.4, 11.2), Ordering::Greater);
+}

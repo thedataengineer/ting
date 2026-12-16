@@ -6,12 +6,24 @@ use super::{
 use ::graph::graph::reader::GraphReader;
 use ::tool_support::folder::outside_folder_text;
 use ::tool_support::project::IndexedProject;
+use ::store::IndexCompletion;
 use ::search::search::js_length;
 pub(crate) fn build_explore_miss(
     project: &IndexedProject,
     gather: &ExploreGather,
 ) -> Result<String, String> {
+    // A miss read from an index whose last job did not finish is not proof the code is absent: say so on the
+    // first line, where an agent stops reading. The state lines below stay as they are.
+    // An unreadable state counts as unfinished: the miss answer must not fail because the state read did.
+    let unfinished = project
+        .graph()
+        .store()
+        .completion()
+        .map_or(true, |completion| completion != IndexCompletion::Complete);
     let mut text = format!("No relevant code found for \"{}\"", gather.query);
+    if unfinished {
+        text.push_str(" (the index is still building or did not finish, so this is not a confirmed miss)");
+    }
     if !gather.unresolved_paths.is_empty() {
         text.push_str(&format!(
             " (no indexed file uniquely matches {})",
@@ -32,7 +44,11 @@ pub(crate) fn build_explore_miss(
         return Err(error.to_string());
     }
     if node_count == 0 {
-        text.push_str("\nThis project has nothing indexed.");
+        text.push_str(if unfinished {
+            "\nNothing is indexed yet."
+        } else {
+            "\nThis project has nothing indexed."
+        });
         return Ok(text);
     }
     let miss = project.explore_miss_diagnostics(&gather.match_query)?;
