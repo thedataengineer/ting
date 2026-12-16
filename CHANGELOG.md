@@ -18,6 +18,18 @@ All notable changes to Ting (`ccting`) are recorded here, newest first.
   [`SECURITY.md`](SECURITY.md) says why the four remaining advisories stay. The Code Chi VCS library (ccvcslib) is
   at 1.0.0. The unused `semver` dependency is gone.
 
+- **A miss on an unfinished index says so on its first line.** `explore` on an index that is still building or did
+  not finish answers `No relevant code found for "<query>" (the index is still building or did not finish, so this is
+  not a confirmed miss)`, and an empty unfinished index says `Nothing is indexed yet.` Finished indexes keep their
+  text. An unreadable index state counts as unfinished.
+- **`explore` no longer panics the sort on near-tied files.** File ranking compared graph scores within 1% of the best
+  by their pairwise gap, which is not a total order; the standard sort panics on that, and the request never got an
+  answer. It now compares the nearest 1% band of the best score. Two scores at a band edge can rank by score where
+  they used to tie. Elided spans use `total_cmp` too.
+- **A request that panics gets a 500, not silence.** The machine server answers 500 with `Ccting-Server-Pid` and
+  closes the connection, and a panic anywhere in serving a connection drops the server's record of it, so a client no
+  longer waits on a dead thread.
+
 More entries are added as 1.0.0's remaining fixes land.
 
 ## 0.2.0 (2026-12-10)

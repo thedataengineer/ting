@@ -695,7 +695,7 @@ This mapping was made at f2b04c92 in `/Users/bob/devlop/team-codegraph/design/co
 
 ## Validation commands
 
-Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
+Run through make from the lane's worktree (the team's `rules/product.md`, not in this repo; `.claude/skills/zone-tests`).
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each of the six crates: lib and integration tests

@@ -1,9 +1,9 @@
-# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
+# Tools lane (`crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-parse-check,tool-blast,tool-orphans,tool-suspects,tool-status,tool-support}/src`, `crates/tessera/tests/tools`)
 
 ## Purpose
 
 The tools lane holds each MCP tool's logic and its output text. The agent reads these answers when it calls a
-MCP tool. Ting is one Rust crate, a rewrite of the CodeGraph fork; the target is the same tools and output
+MCP tool. Ting is a Cargo workspace, a rewrite of the CodeGraph fork; the target is the same tools and output
 text as the pinned TypeScript fork at commit 4fdda779, codegraph-hub 1.6.2-sm.12 (`docs/MISSION-tessera-2026-10-30.md:39`; every
 language, `:46`; a difference due only to the pinned kernel is a known difference, `:100`).
 
@@ -20,7 +20,7 @@ Status in one line: status, files, search, node, callers, callees, impact, explo
 
 ## Boundary
 
-**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check` (also `handlers/{xiu_parse_check,xiu_module_path,xiu_imports}`), `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by,inline_check}`), `tool-suspects`, and `crates/tessera/tests/tools/` (`rules/product.md`, R-22).
+**Owns:** the crates `search`, `graph`, `tool-support`, `tool-explore`, `tool-grep`, `tool-node`, `tool-symbol`, `tool-changed`, `tool-parse-check` (also `handlers/{xiu_parse_check,xiu_module_path,xiu_imports}`), `tool-nav`, `tool-status`, `tool-blast`, `tool-orphans` (also `orphans/{references,reach,orphaned_by}` and `handlers/{references,reachable,orphaned_by,inline_check}`), `tool-suspects`, and `crates/tessera/tests/tools/` (the team's `rules/product.md`, not in this repo, R-22).
 
 **Consumes, by import (counted with grep over `crates/{cli,graph,search,tool-explore,tool-grep,tool-nav,tool-node,tool-symbol,tool-changed,tool-status,tool-support}/src`, not every use reviewed):**
 
@@ -588,7 +588,7 @@ Each item says where the difference is recorded.
 
 ## Validation commands
 
-Run through make from the lane's worktree (`rules/product.md`; `.claude/skills/zone-tests`).
+Run through make from the lane's worktree (the team's `rules/product.md`, not in this repo; `.claude/skills/zone-tests`).
 
 ```sh
 make zone-test-one DIR=crates/<crate>        # each crate the lane owns: lib and integration tests
@@ -612,7 +612,7 @@ Status tests (tools-status-tests-parallel, K-16): a `crates/tessera/tests/tools`
 `let _status = status_calls();` (one process-wide lock; dropping the guard runs
 `crate::sync::end_freshness_measurements()`, as the fork's `mcp-status-freshness.test.ts:31-38`). That binding is a
 code convention, not a test, and no test reads source to audit it (Bob's ruling, Designer-Model #6617). It has no
-rule home yet: tools sent it to Designer-Model for the Code conventions list in rules/product.md, which does not list it. Tests that count changes call `handle_status_with_measure` (`cfg(test)` or the `test-support` feature) with an in-place
+rule home yet: tools sent it to Designer-Model for the Code conventions list in the team's rules/product.md (not in this repo), which does not list it. Tests that count changes call `handle_status_with_measure` (`cfg(test)` or the `test-support` feature) with an in-place
 count (`count_changes_since_index`) and take no `status_calls()`; unit tests also read through the module-private
 `read_status_facts_with_measure`. `status_calls()` also sets
 `crate::sync::set_default_measurement_timeout` to `Duration::MAX` (capped at u64::MAX ns) while held

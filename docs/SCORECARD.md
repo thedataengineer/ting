@@ -64,8 +64,8 @@ What these numbers do not show:
   after its build ended and its last 51.0 s after; the fork answered all 80 within 5-11 s of its build ending. Ting
   claims no answer-speed lead at this scale, and the cause is being fixed.
 - **Ting 0.2.0 answered "No relevant code found" from a half-built index** to 64 of the 80 sessions in the first
-  1.4 s, instead of saying the index was still building. That is a bug, being fixed; the table above counts only
-  full answers.
+  1.4 s, instead of saying the index was still building. That is a bug; the table above counts only
+  full answers. After this run, `explore` misses from an unfinished index lead with that state on the first line (CHANGELOG 1.0.0). The 80-session run has not been repeated, so the 64-of-80 count is a 0.2.0 measurement.
 - **Upstream built its index faster on this repository** (13.7 s against 15.3 s), in one run each.
 - **The machine was not quiet:** other builds and a memory server ran throughout, and the fork and upstream started
   with the one-minute load at 9.06 and 6.13. One run per side, so these are not medians.

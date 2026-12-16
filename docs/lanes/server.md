@@ -35,7 +35,7 @@ The useful seams are deliberately smaller than the list of implementation files:
   own `ToolAllowlist`, an optional fresh-sync handle, an optional CLI index root and the CLI's data folder
   (`cli_folder`, set with `with_cli_folder`) and an optional `SavingsSession` (`savings`, set with `with_savings`).
 - `savings::SavingsSession` (`server_core::savings`): a session's tokens-saved state (`counts`, `line_on`, `credit`,
-  `record`; spec rules 24-30), lent to a tool through `SessionCall::savings`. Nothing lends one in 0.2.0, so
+  `record`; spec rules 24-30), lent to a tool through `SessionCall::savings`. Nothing lends one in 1.0.0, so
   `savings` is `None` in every call.
 - `protocol::{FreshSync, FreshSyncError}`: the handle a tool uses to have the builder hold a root (`hold`) and sync
   it on demand (`sync_now`, or `sync_within` and `sync_racing` to return by a bound when the handle can race its
@@ -544,7 +544,7 @@ it `Some` answers from that root. `cli_folder: Option<&str>` is set beside it (`
 `CCTING_DIR` for a CLI tool call, `None` on MCP. `answer_call` and grep open `cli_index_root` in it through
 tool-support's `call_data_folder`; no other tool reads it (`admit_call_root` picks in the server's own folder when
 the CLI chose no root).
-`savings` is `None` from `SessionCall::new` and is set with `with_savings`; nothing in server-host sets it in 0.2.0, so a tool
+`savings` is `None` from `SessionCall::new` and is set with `with_savings`; nothing in server-host sets it in 1.0.0, so a tool
 always sees `None`, which behaves as no session key.
 The tools lane owns production consumers of this context; providing the seam does not itself enable explore behavior.
 

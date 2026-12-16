@@ -1,6 +1,6 @@
 # Lane guide: resolve
 
-Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/tessera/tests/resolve` (`rules/product.md`, R-22). Ports CodeGraph's `src/resolution`
+Owner: the `resolve` lane (`Coord-resolve`). Walls: the crates `strip-comments`, `resolve-base` and `resolve`, and `crates/tessera/tests/resolve` (the team's `rules/product.md`, not in this repo, R-22). Ports CodeGraph's `src/resolution`
 (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92` lines stay true for that
 commit; about 81k lines) to Rust, a feature at a time.
 

@@ -1,6 +1,6 @@
 # Lane guide: extract
 
-Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract-objc`, `extract-arkts`, `extract-cfml` and `extract` (`rules/product.md`, R-22). Ports the extraction half of
+Owner: the `extract` lane (`Coord-extract`). Walls: the crates `source-files`, `extract-base`, `extract-preparse`, `extract-erlang`, `extract-nix`, `extract-pascal`, `extract-solidity`, `extract-terraform`, `extract-objc`, `extract-arkts`, `extract-cfml` and `extract` (the team's `rules/product.md`, not in this repo, R-22). Ports the extraction half of
 CodeGraph's `src/extraction` (the fork at commit `4fdda779`, codegraph-hub 1.6.2-sm.12, R-18; citations naming `f2b04c92`
 lines stay true for that commit) to Rust, around the parsing kernel mounted from `kernel/`.
 

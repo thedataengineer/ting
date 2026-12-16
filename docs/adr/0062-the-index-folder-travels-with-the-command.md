@@ -22,7 +22,7 @@
   the builder could write one folder's sync into the other's index. A refusal would avoid that but would change what
   rule 39 promises.
 - The fork's walk and watcher never read their own index folder (`isCodeGraphDataDir`, which Tessera ports in
-  `crates/source-files/src/discover/walk/is_codegraph_data_dir.rs`). Under the one server the walk runs in the builder, whose
+  `crates/source-files/src/discover/walk/is_codegraph_data_dir.rs`, now `is_index_folder.rs`). Under the one server the walk runs in the builder, whose
   environment is not the command's, so the folder name has to come with the request.
 
 ## Consequences
