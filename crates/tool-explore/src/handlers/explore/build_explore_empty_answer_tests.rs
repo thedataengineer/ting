@@ -35,3 +35,49 @@ fn rit_a_miss_without_focus_explains_the_lexical_miss() {
         .starts_with("No relevant code found for \"alphaFlow\""));
     assert!(answer.emission.files.is_empty());
 }
+
+/// Marks `root`'s index as cut short, as a build in progress leaves it (`Incomplete`).
+fn leave_unfinished(root: &std::path::Path) {
+    let store = ::store::Store::open_writer(&::store::location::database_path(root)).unwrap();
+    store.begin_index_job(1000).unwrap();
+    store.close().unwrap();
+}
+
+#[test]
+fn rit_a_miss_on_an_unfinished_index_says_so_on_its_first_line() {
+    let fixture = project();
+    leave_unfinished(fixture.root());
+    let project = fixture.open();
+    let answer =
+        build_explore_empty_answer(&project, &gather(), &Map::new(), None, &mut None).unwrap();
+    let first = answer.text.lines().next().unwrap();
+    assert!(first.starts_with("No relevant code found for \"alphaFlow\""), "{first}");
+    assert!(first.contains("not a confirmed miss"), "{first}");
+}
+
+#[test]
+fn rit_an_empty_unfinished_index_is_not_called_empty() {
+    let fixture = ::tool_support::project::test_project::TestProject::with_rows(
+        "explore-empty-unfinished", &[], &[], &[], true,
+    );
+    leave_unfinished(fixture.root());
+    let project = fixture.open();
+    let answer =
+        build_explore_empty_answer(&project, &gather(), &Map::new(), None, &mut None).unwrap();
+    let first = answer.text.lines().next().unwrap();
+    assert!(first.contains("not a confirmed miss"), "{first}");
+    assert!(!answer.text.contains("This project has nothing indexed"), "{}", answer.text);
+    assert!(answer.text.contains("Nothing is indexed yet"), "{}", answer.text);
+}
+
+#[test]
+fn rit_an_empty_finished_index_keeps_its_nothing_indexed_text() {
+    let fixture = ::tool_support::project::test_project::TestProject::with_rows(
+        "explore-empty-finished", &[], &[], &[], true,
+    );
+    let project = fixture.open();
+    let answer =
+        build_explore_empty_answer(&project, &gather(), &Map::new(), None, &mut None).unwrap();
+    assert!(answer.text.contains("This project has nothing indexed."), "{}", answer.text);
+    assert!(!answer.text.contains("not a confirmed miss"), "{}", answer.text);
+}
