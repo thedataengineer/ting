@@ -218,3 +218,34 @@ fn ties_break_on_term_hits_then_low_value_then_generated_then_score_then_node_co
         Ordering::Greater
     );
 }
+
+fn scored(path: &str, graph_score: f64, term_hits: usize) -> ExploreFileGroup {
+    file(
+        path,
+        ExploreCandidateMeta {
+            graph_score,
+            term_hits,
+            ..meta()
+        },
+    )
+}
+
+#[test]
+fn rit_graph_scores_inside_the_tolerance_never_make_the_order_circular() {
+    // Tolerance is 1% of max_graph = 1.0: a~b and b~c fall through to term hits, a vs c is decided by score.
+    let (a, b, c) = (scored("a", 0.0, 3), scored("b", 0.6, 2), scored("c", 1.2, 1));
+    let cmp = |x: &ExploreFileGroup, y: &ExploreFileGroup| compare_explore_files(x, y, &[], 100.0, false);
+    for (x, y, z) in [(&a, &b, &c), (&b, &c, &a), (&c, &a, &b)] {
+        let circular = cmp(x, y) == Ordering::Less && cmp(y, z) == Ordering::Less && cmp(x, z) != Ordering::Less;
+        assert!(!circular, "{} < {} < {} but not {} < {}", x.path, y.path, z.path, x.path, z.path);
+    }
+}
+
+#[test]
+fn rit_sorting_many_near_tied_files_does_not_panic() {
+    let mut files: Vec<ExploreFileGroup> = (0..200)
+        .map(|i| scored(&format!("f{i}"), i as f64 * 0.6, 200 - i))
+        .collect();
+    files.sort_by(|x, y| compare_explore_files(x, y, &[], 100.0, false));
+    assert_eq!(files.len(), 200);
+}
