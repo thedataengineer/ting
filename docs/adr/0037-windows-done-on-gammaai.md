@@ -2,6 +2,7 @@
 
 - Date of the decision: 2026-11-29
 - Decided by: Bob (relayed by Designer-Model, #17913)
+- Superseded by 0056 (2026-12-07).
 
 ## What changed in the spec
 

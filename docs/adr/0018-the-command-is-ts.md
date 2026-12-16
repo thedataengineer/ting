@@ -2,6 +2,7 @@
 
 - Date of the decision: 2026-11-16
 - Decided by: Bob
+- Superseded by 0036 (2026-11-29).
 
 ## What changed in the spec
 

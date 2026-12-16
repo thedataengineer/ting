@@ -50,7 +50,7 @@ The path that works, the same one the README and `llms.txt` give:
     ccting status                                  # ends with "Index is up to date"
     ccting callers <function>                      # every caller, with file and line
 
-- Packages (README, Install): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
+- Packages (README, Get it): Homebrew (`brew install codedaptive/codechi/ccting`), which checks each build against
   the SHA-256 the formula pins; the curl and Windows installers, which check `checksums.txt` and its minisign
   signature; or a release zip by hand, which the user checks against `checksums.txt`. Building this repository is
   the second way.

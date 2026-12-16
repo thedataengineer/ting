@@ -67,7 +67,7 @@ An ADR records why and when the spec changed: the date of the decision, who made
 - [0072](0072-kits-from-the-public-moot-sdk.md) (2026-12-09): The Moot Kits come from the public Moot SDK at v1.1.8 (`moot-system`, `moot-memory`), before the final Done drive; Done item 16 still does not hold Done. Amends 0059, 0020 and 0045.
 - [0073](0073-ting-answers-as-ccting.md) (2026-12-10): Ting answers as `ccting`: its server, tools, settings, folders, files, headers and skill carry Ting's own name, with no fallback to CodeGraph's.
 - [0074](0074-tokens-saved-as-the-code-chi-family.md) (2026-12-10): The tokens-saved line follows the Code Chi family's rules.
-- [0075](0075-tokens-saved-off-by-default.md) (2026-12-10): The tokens-saved line is off by default; it ships in 0.2.1.
+- [0075](0075-tokens-saved-off-by-default.md) (2026-12-10): The tokens-saved line is off by default; it ships in 1.0.0 as the formatter and help text; the host session is not built.
 - [0076](0076-ting-always-records-and-stats-reports.md) (2026-12-10): Ting always records its tokens-saved estimates; `ccting stats` reports them.
 - [0077](0077-not-indexed-counts-only-source-files.md) (2026-12-10): `not-indexed` counts only source files; data and config files are `completeness.dataFiles`.
 - [0078](0078-ignored-paths-are-never-not-indexed.md) (2026-12-10): Ignored paths, files or folders, are never `not-indexed`; they count as data. Amends 0077.
