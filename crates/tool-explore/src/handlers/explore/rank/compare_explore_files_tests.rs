@@ -242,10 +242,10 @@ fn rit_graph_scores_inside_the_tolerance_never_make_the_order_circular() {
 }
 
 #[test]
-fn rit_sorting_many_near_tied_files_does_not_panic() {
-    let mut files: Vec<ExploreFileGroup> = (0..200)
-        .map(|i| scored(&format!("f{i}"), i as f64 * 0.6, 200 - i))
-        .collect();
-    files.sort_by(|x, y| compare_explore_files(x, y, &[], 100.0, false));
-    assert_eq!(files.len(), 200);
+fn rit_scores_in_the_same_band_tie_and_scores_a_band_apart_rank_by_score() {
+    // Band width is 1.0 (1% of 100): 10.2 and 10.4 share band 10, 11.2 is band 11.
+    let cmp = |x: f64, y: f64| compare_explore_files(&scored("x", x, 0), &scored("y", y, 0), &[], 100.0, false);
+    assert_eq!(cmp(10.2, 10.4), Ordering::Equal);
+    assert_eq!(cmp(11.2, 10.4), Ordering::Less);
+    assert_eq!(cmp(10.4, 11.2), Ordering::Greater);
 }

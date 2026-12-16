@@ -40,7 +40,11 @@ pub fn accept_http_connections(
         lock_ignoring_poison(&connections).insert(id, handle);
         let (shared, connections) = (shared.clone(), connections.clone());
         std::thread::spawn(move || {
-            let _ = serve_http_connection(stream, &shared);
+            // A panic anywhere in serving still reaches the removal below; otherwise the kept clone holds the
+            // socket open and the client waits forever.
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = serve_http_connection(stream, &shared);
+            }));
             lock_ignoring_poison(&connections).remove(&id);
         });
     }
