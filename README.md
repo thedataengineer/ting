@@ -100,8 +100,9 @@ removal commands are under [Remove it](#remove-it).
 - **Platforms:** macOS | Linux | Windows. Release builds: macOS (arm64 and x86_64), Linux (x86_64 and arm64)
   and Windows (x64 and arm64). Windows has no login service in 1.0.0, so MCP clients there use the stdio relay.
 - **Tools it requires.** At run time, `git` for a project in a git repository, and nothing else: no Node, no other
-  runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl installer needs
-  `minisign`. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
+  runtime. On macOS it also runs the system's `ps`, `/usr/bin/vm_stat` and `/bin/cp`. The curl and Windows installers check
+  a minisign signature: they use `minisign` from your `PATH` and otherwise download a pinned copy for that run, and
+  they stop if that fails. A build from source needs a stable Rust toolchain, a C compiler, `git` and network access.
 - **Files and folders it writes.**
   - `<project>/.ccting/`: the index (`ccting.db` and its search databases) and a `.gitignore` that keeps the folder
     out of git.
@@ -183,7 +184,7 @@ curl -fsSL https://raw.githubusercontent.com/codedaptive/ting/main/install.sh | 
 ```
 
 The script picks the build for your OS and architecture, checks its SHA-256 sum and the minisign signature on
-`checksums.txt` (it needs `minisign` on your `PATH`), and on macOS checks the Developer ID signature. It installs to
+`checksums.txt` (it uses `minisign` from your `PATH`, or downloads a pinned minisign 0.12 and checks its SHA-256 when none is installed, for that run only), and on macOS checks the Developer ID signature. It installs to
 `~/.ccting/bin` and links `ccting` into `~/.local/bin`, prints the installed version, and tells you how to put
 `~/.local/bin` on your `PATH` if it is not there.
 
@@ -206,7 +207,8 @@ irm https://raw.githubusercontent.com/codedaptive/ting/main/install.ps1 -OutFile
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-It verifies `checksums.txt` and its signature, installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
+It verifies `checksums.txt` and its minisign signature (fetching a pinned minisign 0.12 for the run if none is on
+`PATH`), installs into `%LOCALAPPDATA%\ccting\bin` and adds that folder to your
 user `PATH`. Or take the zip by hand: `ccting-v1.0.0-windows-x64.zip` (or `-arm64`) from the
 [releases page](https://github.com/codedaptive/ting/releases) holds `ccting.exe`; check it as below and put it on
 your `PATH`.
@@ -222,7 +224,8 @@ minisign -Vm checksums.txt -P RWSIt7W8ah5NvMXMLQ3+T2flXrQ+J6xoDxDrL62I+8iEkR04YI
 shasum -a 256 -c checksums.txt --ignore-missing   # Linux: sha256sum -c checksums.txt --ignore-missing
 ```
 
-The key is also in [`distribution/minisign.pub`](distribution/minisign.pub).
+The key is also in [`distribution/minisign.pub`](distribution/minisign.pub). Each release also carries SLSA
+provenance, `ccting.intoto.jsonl`, covering every archive in `checksums.txt`.
 
 ### Remove it
 
@@ -302,8 +305,8 @@ cargo build --release --locked -p ccting --bin ccting    # the binary is target/
 cargo test --locked -p name-segments                     # one crate's tests
 ```
 
-A fresh clone of `main` built this way in 6 min 53 s, and `name-segments` passed its 7
-tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
+When this line was written (0.2.0, commit `ee33ab3d0`), a fresh clone of `main` built this way in 6 min 53 s, and
+`name-segments` passed its 7 tests. Every crate is a folder under `crates/` with its own tests; `cargo test -p <crate>` runs them.
 
 To send a change: open an issue saying what you saw, then a pull request with the tests that prove the fix.
 [`CONTRIBUTING.md`](CONTRIBUTING.md) says where a fix belongs, how the code is written and the `make` targets the

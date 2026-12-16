@@ -1,6 +1,6 @@
 # Ting Documentation
 
-> These documents describe Ting at version `0.2.0`. Where a document and the code disagree,
+> These documents describe Ting at version `1.0.0`. Where a document and the code disagree,
 > the code is right.
 
 This folder holds the documents behind the product. The top-level files answer the first questions a reader
