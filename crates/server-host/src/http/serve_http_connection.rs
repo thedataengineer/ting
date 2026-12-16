@@ -44,9 +44,10 @@ pub fn serve_http_connection(stream: TcpStream, shared: &HttpShared) -> io::Resu
             }
         };
         shared.engine.last_call.touch(wall_clock_ms());
-        let mut response = answer_http_request(&request, shared);
-        let close = find_header(&request.headers, "Connection")
-            .is_some_and(|value| value.split(',').any(|token| token.trim().eq_ignore_ascii_case("close")));
+        let (mut response, panicked) = answer_without_panic(shared, || answer_http_request(&request, shared));
+        let close = panicked
+            || find_header(&request.headers, "Connection")
+                .is_some_and(|value| value.split(',').any(|token| token.trim().eq_ignore_ascii_case("close")));
         if close {
             response.headers.push(close_header());
         }
@@ -54,6 +55,25 @@ pub fn serve_http_connection(stream: TcpStream, shared: &HttpShared) -> io::Resu
         if close {
             return Ok(());
         }
+    }
+}
+
+/// What `answer` returns, or a 500 when it panics (and `true`): the panic is already reported by the panic hook,
+/// and a connection whose request thread dies unanswered stays open at the client, which waits forever. The
+/// 500 closes the connection, as the state after a panic is not known.
+pub(super) fn answer_without_panic(
+    shared: &HttpShared,
+    answer: impl FnOnce() -> HttpResponse,
+) -> (HttpResponse, bool) {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(answer)) {
+        Ok(response) => (response, false),
+        Err(_) => (
+            HttpResponse {
+                headers: vec![("Ccting-Server-Pid".to_string(), shared.server_pid.to_string())],
+                ..HttpResponse::empty(500)
+            },
+            true,
+        ),
     }
 }
 
